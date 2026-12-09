@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// =========================================================
+// FIRESTORE QÁWIPSIZLIK QAǴÍYDALARÍ
+// Firebase konsolı → Firestore Database → Rules bólimine kóshirip qoyıń.
+// Bul qaǵıydalar — haqıyqıy qorǵaw: hátte kimdur sayttıń kodın
+// ózgertse de, redaktor jarıyalay almaydı, sayaxatshı maǵlıwmattı
+// ózgerte almaydı.
+// =========================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Járdemshi funkciyalar ----
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasRole(r) { return signedIn() && exists(userDoc()) && get(userDoc()).data.role == r; }
+    function isAdmin()  { return hasRole('admin'); }
+    function isEditor() { return hasRole('editor'); }
+    function isStaff()  { return isAdmin() || isEditor(); }
+
+    // ---- Paydalanıwshılar hám olardıń rolleri ----
+    // users/{UID} = { role: "admin" | "editor", name: "Atı" }
+    // Rollerdi tek Firebase konsolınan qoyıw múmkin.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // ---- Tariyxıy orınlar ----
+    match /places/{placeId} {
+      // Hámme tek jarıyalanǵan orınlardı oqıydı; admin/redaktor — hámmesin
+      allow read: if resource.data.status == 'published' || isStaff();
+
+      // Bas admin — hámme nárse. Redaktor — tek "review" jaǵdayında qosadı
+      allow create: if isAdmin()
+        || (isEditor() && request.resource.data.status == 'review');
+
+      allow update: if isAdmin()
+        // Redaktor: jańa/qaytarılǵan orındı dúzetiw → qayta "review"
+        || (isEditor()
+            && resource.data.status in ['review', 'returned']
+            && request.resource.data.status == 'review')
+        // Redaktor: jarıyalanǵan orınǵa tek "draft" (ózgeris usınısı) qosa aladı
+        || (isEditor()
+            && resource.data.status in ['published', 'hidden']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['draft', 'updatedAt', 'updatedBy'])
+            && request.resource.data.draft.state == 'review');
+
+      allow delete: if isAdmin();
+    }
+
+    // ---- Sayaxatshı xabarları ----
+    match /reports/{reportId} {
+      // Hár kim xabar jibere aladı (kiriwsiz), biraq tek usı maydanlar menen
+      allow create: if request.resource.data.keys().hasOnly(
+            ['type', 'placeId', 'placeName', 'name', 'contact', 'message', 'lang', 'userPos', 'status', 'createdAt'])
+        && request.resource.data.type in ['error', 'new']
+        && request.resource.data.status == 'new'
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 2000;
+      allow read, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    // ---- Ózgerisler tariyxı (tek qosıladı, ózgertilmeydi) ----
+    match /history/{entryId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

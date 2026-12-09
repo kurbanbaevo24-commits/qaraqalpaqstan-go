@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qaraqalpaqstan GO</title>
+  <meta name="description" content="Qaraqalpaqstannıń tariyxıy orınları kartada hám GPS navigaciya">
+  <meta name="theme-color" content="#f8f4ee">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ef6f45'/%3E%3Cpath d='M16 6c-4.4 0-8 3.4-8 7.7 0 5.6 8 12.3 8 12.3s8-6.7 8-12.3C24 9.4 20.4 6 16 6zm0 10.6a3 3 0 1 1 0-6 3 3 0 0 1 0 6z' fill='%23fff'/%3E%3C/svg%3E">
+
+  <!-- Shrift: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Karta: Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ================= JOQARǴÍ MENYU ================= -->
+  <header class="topbar" id="top">
+    <div class="container topbar-inner">
+      <a href="#top" class="logo" aria-label="Qaraqalpaqstan GO">
+        <span class="logo-mark">
+          <svg viewBox="0 0 32 32" width="22" height="22"><path d="M16 4c-5 0-9 3.9-9 8.7C7 19 16 28 16 28s9-9 9-15.3C25 7.9 21 4 16 4zm0 12a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z" fill="currentColor"/></svg>
+        </span>
+        <span class="logo-text"><span class="lt-long">Qaraqalpaqstan</span><b>GO</b></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="#top" data-i18n="nav.home">Bas bet</a>
+        <a href="#places" data-i18n="nav.places">Tariyxıy orınlar</a>
+        <a href="#map-section" data-i18n="nav.map">Karta</a>
+        <a href="#report" data-i18n="nav.report">Xabar beriw</a>
+      </nav>
+
+      <div class="topbar-right">
+        <!-- Til tańlaw -->
+        <div class="lang-switch" role="group" aria-label="Til">
+          <button data-lang="qq">QQ</button>
+          <button data-lang="uz">UZ</button>
+          <button data-lang="ru">RU</button>
+          <button data-lang="en">EN</button>
+        </div>
+        <a href="#map-section" class="btn btn-dark btn-sm hide-sm" data-i18n="nav.openMap">Kartanı ashıw</a>
+        <button class="burger" id="burger" aria-label="Menyu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Qaraqalpaqstan boylap sayaxat</span></span>
+          <h1 class="hero-title" data-i18n-html="hero.title">Qaraqalpaqstannıń <em>tariyxın</em> óz kózińiz benen kóriń</h1>
+          <p class="hero-text" data-i18n="hero.text"></p>
+
+          <div class="cta-row">
+            <a href="#map-section" class="btn btn-accent btn-lg">
+              <span data-i18n="hero.cta">Sayaxattı baslaw</span>
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <!-- Túymeden shıqqan noqatlı sızıq hám samolyot -->
+            <svg class="flight" viewBox="0 0 220 90" aria-hidden="true">
+              <path class="flight-path" d="M4 70 C 60 80, 90 20, 140 40 S 190 40, 196 18" fill="none" stroke="#16130f" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+              <g transform="translate(196 16) rotate(-35)">
+                <path d="M-2 -14 L 2 -14 L 3 -3 L 14 4 L 14 7 L 3 3 L 2 11 L 6 14 L 6 16 L 0 14.5 L -6 16 L -6 14 L -2 11 L -3 3 L -14 7 L -14 4 L -3 -3 Z" fill="#ef6f45" transform="rotate(90)"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="hero-stats">
+            <div><b id="statPlaces">9</b><span data-i18n="hero.stat.places">tariyxıy orın</span></div>
+            <div><b>4</b><span data-i18n="hero.stat.langs">til</span></div>
+            <div><b>2500+</b><span data-i18n="hero.stat.years">jıllıq tariyx</span></div>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <!-- Noqatlı dúnya kartası (app.js sızadı) -->
+          <svg class="world-dots" id="worldDots" aria-hidden="true"></svg>
+          <div class="collage">
+            <figure class="ph ph-1"><img id="heroImg1" alt=""></figure>
+            <figure class="ph ph-2"><img id="heroImg2" alt=""></figure>
+            <figure class="ph ph-3"><img id="heroImg3" alt=""></figure>
+
+            <!-- Aylanatuǵın dóńgelek "móhir" -->
+            <div class="stamp" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <defs><path id="circ" d="M60 60 m -44 0 a 44 44 0 1 1 88 0 a 44 44 0 1 1 -88 0"/></defs>
+                <circle cx="60" cy="60" r="58" fill="#16130f"/>
+                <circle cx="60" cy="60" r="32" fill="none" stroke="#ef6f45" stroke-width="1.5" stroke-dasharray="2 4"/>
+                <text class="stamp-text"><textPath href="#circ" textLength="272" lengthAdjust="spacing">QARAQALPAQSTAN GO · SAYAXAT · </textPath></text>
+              </svg>
+              <span class="stamp-icon">
+                <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2 4 20l8-4 8 4z" fill="#ef6f45"/></svg>
+              </span>
+            </div>
+
+            <!-- Kishi maǵlıwmat kartochkası -->
+            <div class="float-card">
+              <span class="fc-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2 4 20l8-4 8 4z" fill="currentColor"/></svg>
+              </span>
+              <div><b data-i18n="hero.badge">Jandı navigaciya</b><small>GPS · OSRM</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TARIYXÍY ORÍNLAR ================= -->
+    <section class="section" id="places">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><span class="dot"></span><span data-i18n="places.eyebrow">Tariyxıy orınlar</span></span>
+            <h2 data-i18n="places.title">Qay jerge baramız?</h2>
+          </div>
+          <p data-i18n="places.text"></p>
+        </div>
+
+        <!-- Kategoriya tabları (app.js toltıradı) -->
+        <div class="tabs" id="catTabs" role="tablist"></div>
+
+        <!-- Kartochkalar -->
+        <div class="cards" id="cards"></div>
+      </div>
+    </section>
+
+    <!-- ================= QALAY ISLEYDI ================= -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="how">
+          <div class="how-head">
+            <span class="eyebrow"><span class="dot"></span><span data-i18n="how.eyebrow">Qalay isleydi</span></span>
+            <h2 data-i18n="how.title">Úsh ápiwayı qádem</h2>
+          </div>
+          <ol class="how-steps">
+            <li><span class="how-num">01</span><h3 data-i18n="how.1t"></h3><p data-i18n="how.1d"></p></li>
+            <li><span class="how-num">02</span><h3 data-i18n="how.2t"></h3><p data-i18n="how.2d"></p></li>
+            <li><span class="how-num">03</span><h3 data-i18n="how.3t"></h3><p data-i18n="how.3d"></p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KARTA ================= -->
+    <section class="section" id="map-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><span class="dot"></span><span data-i18n="map.eyebrow">Interaktiv karta</span></span>
+            <h2 data-i18n="map.title">Barlıq orınlar bir kartada</h2>
+          </div>
+        </div>
+
+        <div class="map-layout" id="mapLayout">
+          <!-- Shep tárep: dizim -->
+          <aside class="map-side">
+            <div class="map-side-top">
+              <button class="btn btn-accent btn-block" id="locateBtn">
+                <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span data-i18n="map.locate">Meniń ornım</span>
+              </button>
+              <div class="search">
+                <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="search" id="searchInput" data-i18n-ph="map.search" placeholder="Orın izlew…">
+              </div>
+              <div class="list-title">
+                <b data-i18n="map.listTitle">Orınlar dizimi</b>
+                <small id="sortedHint" hidden data-i18n="map.sortedHint">Eń jaqınınan baslap</small>
+              </div>
+            </div>
+            <ul class="place-list" id="placeList"></ul>
+          </aside>
+
+          <!-- Oń tárep: karta -->
+          <div class="map-wrap" id="mapWrap">
+            <div id="map"></div>
+            <div class="map-hint" id="mapHint" hidden></div>
+
+            <!-- ===== NAVIGACIYA PANELI ===== -->
+            <div class="nav-panel" id="navPanel" hidden>
+              <!-- Keyingi burılıs -->
+              <div class="nav-turn">
+                <div class="turn-arrow" id="turnArrow">
+                  <svg viewBox="0 0 48 48" width="44" height="44"><path d="M24 40V12M12 22l12-12 12 12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="turn-text">
+                  <b id="turnDist">—</b>
+                  <span id="turnText" data-i18n="nav.routing">Jol izlenbekte…</span>
+                </div>
+              </div>
+
+              <div class="nav-body">
+                <div class="nav-dest">
+                  <img id="navDestImg" alt="">
+                  <div><small data-i18n="nav.to">Manzil</small><b id="navDestName">—</b></div>
+                </div>
+
+                <div class="nav-stats">
+                  <div><small data-i18n="nav.remaining">Qaldı</small><b id="navDist">—</b></div>
+                  <div><small data-i18n="nav.time">Waqıt</small><b id="navTime">—</b></div>
+                  <div><small data-i18n="nav.eta">Jetip barıw</small><b id="navEta">—</b></div>
+                </div>
+
+                <div class="progress"><div class="progress-bar" id="navBar"></div></div>
+                <div class="progress-label" id="navProgress"></div>
+
+                <div class="nav-actions">
+                  <button class="chip-btn" id="voiceBtn" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span data-i18n="nav.voice">Dawıs</span>
+                  </button>
+                  <button class="chip-btn" id="demoBtn">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>
+                    <span id="demoLabel" data-i18n="nav.demo">Demo: jolda júriw</span>
+                  </button>
+                  <a class="chip-btn" id="gmapsBtn" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span data-i18n="nav.gmaps">Google Maps'ta ashıw</span>
+                  </a>
+                  <button class="chip-btn chip-danger" id="stopNavBtn">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+                    <span data-i18n="nav.stop">Toqtatıw</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Jetip kelgende -->
+              <div class="arrived" id="arrivedBox" hidden>
+                <div class="arrived-icon">
+                  <svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <h3 data-i18n="nav.arrived">Jetip keldińiz!</h3>
+                <p id="arrivedText"></p>
+                <div class="arrived-actions">
+                  <button class="btn btn-accent" id="readHistoryBtn" data-i18n="nav.readHistory">Tariyxın oqıw</button>
+                  <button class="btn btn-ghost" id="arrivedClose" data-i18n="nav.stop">Toqtatıw</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= XABAR BERIW ================= -->
+    <section class="section" id="report">
+      <div class="container report-grid">
+        <div class="report-copy">
+          <span class="eyebrow"><span class="dot"></span><span data-i18n="report.eyebrow">Birge jaqsılayıq</span></span>
+          <h2 data-i18n="report.title"></h2>
+          <p data-i18n="report.text"></p>
+          <div class="report-illu" aria-hidden="true">
+            <svg viewBox="0 0 220 140">
+              <rect x="20" y="22" width="150" height="96" rx="18" fill="#fff" stroke="#16130f" stroke-width="2"/>
+              <path d="M40 50h90M40 70h110M40 90h60" stroke="#e7dfd3" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="176" cy="38" r="26" fill="#ef6f45"/>
+              <path d="M165 38l7 7 13-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <form class="report-form card" id="reportForm" novalidate>
+          <fieldset class="seg">
+            <legend data-i18n="report.type">Xabar túri</legend>
+            <label><input type="radio" name="rtype" value="error" checked><span data-i18n="report.typeError">Qáte taptım</span></label>
+            <label><input type="radio" name="rtype" value="new"><span data-i18n="report.typeNew">Jańa orın bilemen</span></label>
+          </fieldset>
+
+          <label class="field">
+            <span data-i18n="report.place">Orın</span>
+            <select id="reportPlace"></select>
+          </label>
+          <div class="field-row">
+            <label class="field"><span data-i18n="report.name">Atıńız</span><input id="reportName" maxlength="80"></label>
+            <label class="field"><span data-i18n="report.contact">Baylanıs</span><input id="reportContact" maxlength="80"></label>
+          </div>
+          <label class="field">
+            <span data-i18n="report.message">Xabarıńız</span>
+            <textarea id="reportMsg" rows="5" maxlength="2000" data-i18n-ph="report.messagePh"></textarea>
+          </label>
+          <div class="form-msg" id="reportStatus" role="status"></div>
+          <button class="btn btn-dark btn-lg btn-block" type="submit" data-i18n="report.send">Xabardı jiberiw</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= QARAŃǴÍ SHÓL BLOGI ================= -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="desert-cta">
+          <svg class="desert-bg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#14101c"/><stop offset=".6" stop-color="#2b1d27"/><stop offset="1" stop-color="#4a2a22"/>
+              </linearGradient>
+              <radialGradient id="moonGlow"><stop offset="0" stop-color="#ffe2c4" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2c4" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="1200" height="420" fill="url(#night)"/>
+            <g id="stars" fill="#fff"></g>
+            <circle cx="960" cy="110" r="110" fill="url(#moonGlow)"/>
+            <circle cx="960" cy="110" r="38" fill="#fbe3c8"/>
+            <circle cx="975" cy="100" r="38" fill="#2a1d27" opacity=".35"/>
+            <!-- Uzaqtaǵı qala -->
+            <path d="M720 300v-48h14v8h10v-8h14v8h10v-8h14v8h10v-8h14v48z" fill="#3a2320"/>
+            <path d="M760 300v-70q14-10 28 0v70z" fill="#3a2320"/>
+            <path d="M0 300 C 200 250 330 290 520 265 S 900 245 1200 285 V 420 H 0 Z" fill="#3a231f"/>
+            <path d="M0 340 C 240 300 420 350 640 320 S 1000 300 1200 330 V 420 H 0 Z" fill="#552f25"/>
+            <path d="M0 380 C 300 350 520 395 800 370 S 1080 360 1200 375 V 420 H 0 Z" fill="#6b3a2b"/>
+            <!-- Túye karvanı -->
+            <g fill="#2a1814" transform="translate(600 292)">
+              <path d="M0 30c4-14 12-18 20-18 4-8 10-10 14-4 4-6 12-6 16 2 6-2 10 2 10 8l8-12c3-4 8-3 8 1l-2 10-6 4c0 6-4 10-8 10v18h-4V36h-22v14h-4V36c-6 0-10-2-12-6v20h-4V34l-4 0v16h-4z"/>
+            </g>
+            <g fill="#2a1814" transform="translate(690 287) scale(.85)">
+              <path d="M0 30c4-14 12-18 20-18 4-8 10-10 14-4 4-6 12-6 16 2 6-2 10 2 10 8l8-12c3-4 8-3 8 1l-2 10-6 4c0 6-4 10-8 10v18h-4V36h-22v14h-4V36c-6 0-10-2-12-6v20h-4V34l-4 0v16h-4z"/>
+            </g>
+          </svg>
+          <div class="desert-content">
+            <span class="eyebrow eyebrow-light"><span class="dot"></span><span data-i18n="cta.eyebrow">Qaraqalpaqstan GO</span></span>
+            <h2 data-i18n="cta.title"></h2>
+            <p data-i18n="cta.text"></p>
+            <a href="#map-section" class="btn btn-accent btn-lg" data-i18n="nav.openMap">Kartanı ashıw</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="logo">
+          <span class="logo-mark"><svg viewBox="0 0 32 32" width="22" height="22"><path d="M16 4c-5 0-9 3.9-9 8.7C7 19 16 28 16 28s9-9 9-15.3C25 7.9 21 4 16 4zm0 12a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z" fill="currentColor"/></svg></span>
+          <span class="logo-text">Qaraqalpaqstan<b>GO</b></span>
+        </a>
+        <p data-i18n="footer.about"></p>
+      </div>
+      <div>
+        <h4 data-i18n="footer.explore">Sayt</h4>
+        <a href="#top" data-i18n="nav.home"></a>
+        <a href="#places" data-i18n="nav.places"></a>
+        <a href="#map-section" data-i18n="nav.map"></a>
+        <a href="#report" data-i18n="nav.report"></a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.categories">Kategoriyalar</h4>
+        <a href="#places" data-cat-link="museum" data-i18n="cat.museum"></a>
+        <a href="#places" data-cat-link="fortress" data-i18n="cat.fortress"></a>
+        <a href="#places" data-cat-link="sacred" data-i18n="cat.sacred"></a>
+        <a href="#places" data-cat-link="nature" data-i18n="cat.nature"></a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.project">Joybar</h4>
+        <a href="admin.html" data-i18n="footer.admin">Admin panel</a>
+        <span class="muted" data-i18n="footer.sources"></span>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> Qaraqalpaqstan GO · <span data-i18n="footer.rights">Mektep joybarı</span></span>
+      <span class="lang-switch lang-switch-sm" role="group" aria-label="Til">
+        <button data-lang="qq">QQ</button><button data-lang="uz">UZ</button><button data-lang="ru">RU</button><button data-lang="en">EN</button>
+      </span>
+    </div>
+  </footer>
+
+  <!-- ================= TOLÍQ MAǴLÍWMAT OYNASÍ ================= -->
+  <div class="modal" id="detailModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-card detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-x" data-close aria-label="Jabıw">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="detail-media"><img id="detailImg" alt=""><span class="detail-cat" id="detailCat"></span></div>
+      <div class="detail-body">
+        <h2 id="detailTitle"></h2>
+        <dl class="detail-facts">
+          <div><dt data-i18n="detail.district">Rayon</dt><dd id="detailDistrict"></dd></div>
+          <div><dt data-i18n="detail.period">Dáwiri</dt><dd id="detailPeriod"></dd></div>
+          <div id="detailDistWrap" hidden><dt data-i18n="detail.distance">Sizden aralıq</dt><dd id="detailDist"></dd></div>
+        </dl>
+        <h3 data-i18n="detail.history">Tariyxı</h3>
+        <p id="detailHistory" class="detail-history"></p>
+        <div class="detail-source">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <div><small data-i18n="detail.source">Derek</small><span id="detailSource"></span></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-accent" id="detailGo">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2 4 20l8-4 8 4z" fill="currentColor"/></svg>
+            <span data-i18n="btn.go">Barıw</span>
+          </button>
+          <button class="btn btn-ghost" id="detailReport" data-i18n="btn.report">Qáte taptım</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Qısqa xabarlar (toast) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ================= SKRIPTLER ================= -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/seed-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

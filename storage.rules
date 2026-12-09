@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// =========================================================
+// FIREBASE STORAGE QAǴÍYDALARÍ (súwretler)
+// Firebase konsolı → Storage → Rules bólimine kóshirip qoyıń.
+// Súwretlerdi hámme kóre aladı, biraq tek rolı bar paydalanıwshı
+// (admin yamasa redaktor) júkley aladı. Eń úlken kólemi — 3 MB.
+// =========================================================
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /places/{placeId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

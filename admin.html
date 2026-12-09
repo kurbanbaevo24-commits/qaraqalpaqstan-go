@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin panel · Qaraqalpaqstan GO</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2316130f'/%3E%3Cpath d='M16 6c-4.4 0-8 3.4-8 7.7 0 5.6 8 12.3 8 12.3s8-6.7 8-12.3C24 9.4 20.4 6 16 6zm0 10.6a3 3 0 1 1 0-6 3 3 0 0 1 0 6z' fill='%23ef6f45'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- ================= KIRIW EKRANÍ ================= -->
+  <section class="login" id="loginView" hidden>
+    <div class="login-art" aria-hidden="true">
+      <img id="loginArt" alt="">
+      <div class="login-quote">
+        <b>Maǵlıwmattı tek isenimli adamlar jarıyalaydı.</b>
+        <span>Redaktor qosadı → Bas admin tekseredi → Sayaxatshılar kóredi</span>
+      </div>
+    </div>
+    <div class="login-box">
+      <a href="index.html" class="logo"><span class="logo-mark"><svg viewBox="0 0 32 32" width="20" height="20"><path d="M16 4c-5 0-9 3.9-9 8.7C7 19 16 28 16 28s9-9 9-15.3C25 7.9 21 4 16 4zm0 12a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z" fill="currentColor"/></svg></span>Qaraqalpaqstan<b>GO</b></a>
+      <h1>Admin panelge kiriw</h1>
+      <p class="muted">Tek bas admin hám redaktorlar ushın.</p>
+      <form id="loginForm" class="form" novalidate>
+        <label class="field"><span>E-mail (login)</span><input type="email" id="loginEmail" autocomplete="username" required></label>
+        <label class="field"><span>Parol</span><input type="password" id="loginPass" autocomplete="current-password" required></label>
+        <div class="form-error" id="loginError" role="alert"></div>
+        <button class="btn btn-dark btn-block" type="submit">Kiriw</button>
+      </form>
+      <!-- Demo rejimde test paydalanıwshılar -->
+      <div class="demo-users" id="demoUsers" hidden>
+        <b>Demo rejim · test paydalanıwshılar</b>
+        <div id="demoUserList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN PANEL ================= -->
+  <div class="app" id="appView" hidden>
+    <!-- Shep menyu -->
+    <aside class="sidebar" id="sidebar">
+      <a href="index.html" class="logo" target="_blank"><span class="logo-mark"><svg viewBox="0 0 32 32" width="20" height="20"><path d="M16 4c-5 0-9 3.9-9 8.7C7 19 16 28 16 28s9-9 9-15.3C25 7.9 21 4 16 4zm0 12a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z" fill="currentColor"/></svg></span>Qaraqalpaqstan<b>GO</b></a>
+      <nav class="side-nav">
+        <button data-view="places" class="active">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2c-3.9 0-7 3-7 6.8C5 14 12 22 12 22s7-8 7-13.2C19 5 15.9 2 12 2zm0 9.3a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+          Orınlar <span class="badge" id="cntPlaces">0</span>
+        </button>
+        <button data-view="review">
+          <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Tekseriwde <span class="badge badge-accent" id="cntReview">0</span>
+        </button>
+        <button data-view="reports">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Sayaxatshı xabarları <span class="badge badge-accent" id="cntReports">0</span>
+        </button>
+        <button data-view="history">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Ózgerisler tariyxı
+        </button>
+      </nav>
+      <div class="side-bottom">
+        <div class="mode-pill" id="modePill"></div>
+        <div class="me-card">
+          <span class="avatar" id="meAvatar">A</span>
+          <div><b id="meName">—</b><small id="meRole">—</small></div>
+        </div>
+        <button class="btn btn-ghost btn-block btn-sm" id="logoutBtn">Shıǵıw</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="main-head">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menyu"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div>
+          <h1 id="viewTitle">Orınlar</h1>
+          <p class="muted" id="viewSub"></p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm" id="seedBtn" hidden>Baslanǵısh maǵlıwmatlardı júklew</button>
+          <button class="btn btn-accent" id="addBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            Jańa orın
+          </button>
+        </div>
+      </header>
+
+      <!-- ===== ORÍNLAR ===== -->
+      <section class="view" id="view-places">
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" id="placeSearch" placeholder="Atı, rayonı yamasa derek boyınsha izlew…">
+          </div>
+          <select id="statusFilter" class="select">
+            <option value="">Barlıq jaǵdaylar</option>
+            <option value="published">Jarıyalanǵan</option>
+            <option value="review">Tekseriwde</option>
+            <option value="returned">Qaytarılǵan</option>
+            <option value="hidden">Jasırın</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Súwret</th><th>Atı</th><th>Kategoriya</th><th>Koordinata</th><th>Jaǵdayı</th><th>Awdarmalar</th><th></th></tr></thead>
+            <tbody id="placesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== TEKSERIWDE ===== -->
+      <section class="view" id="view-review" hidden>
+        <div class="cards-list" id="reviewList"></div>
+      </section>
+
+      <!-- ===== SAYAXATSHÍ XABARLARÍ ===== -->
+      <section class="view" id="view-reports" hidden>
+        <div class="toolbar">
+          <div class="seg-small" id="reportFilter">
+            <button data-f="new" class="active">Jańa</button>
+            <button data-f="done">Sheshilgen</button>
+            <button data-f="">Barlıǵı</button>
+          </div>
+        </div>
+        <div class="cards-list" id="reportsList"></div>
+      </section>
+
+      <!-- ===== ÓZGERISLER TARIYXÍ ===== -->
+      <section class="view" id="view-history" hidden>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Waqıt</th><th>Kim</th><th>Ne isledi</th><th>Orın</th><th>Izoh</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= ORÍN FORMASÍ (oyna) ================= -->
+  <div class="modal" id="placeModal" hidden>
+    <div class="modal-backdrop"></div>
+    <form class="modal-card place-form" id="placeForm" novalidate>
+      <header class="pf-head">
+        <div>
+          <h2 id="pfTitle">Jańa orın</h2>
+          <p class="muted" id="pfSub"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Jabıw"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </header>
+
+      <div class="pf-notice" id="pfNotice" hidden></div>
+
+      <div class="pf-grid">
+        <!-- Shep: 4 til -->
+        <div class="pf-col">
+          <div class="lang-tabs" id="langTabs">
+            <button type="button" data-l="qq" class="active">QQ <i></i></button>
+            <button type="button" data-l="uz">UZ <i></i></button>
+            <button type="button" data-l="ru">RU <i></i></button>
+            <button type="button" data-l="en">EN <i></i></button>
+          </div>
+          <div id="langPanels">
+            <!-- admin-form.js hár til ushın maydanlar jaratadı -->
+          </div>
+        </div>
+
+        <!-- Oń: kategoriya, koordinata, súwret, derek -->
+        <div class="pf-col">
+          <div class="field-row">
+            <label class="field"><span>Kategoriya *</span>
+              <select id="pfCategory">
+                <option value="fortress">Áyyemgi qala</option>
+                <option value="sacred">Muqaddes orın</option>
+                <option value="museum">Muzey</option>
+                <option value="nature">Tábiyat</option>
+              </select>
+            </label>
+            <label class="field" id="pfStatusWrap"><span>Jaǵdayı</span>
+              <select id="pfStatus">
+                <option value="published">Jarıyalanǵan</option>
+                <option value="hidden">Jasırın</option>
+                <option value="review">Tekseriwde</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field">
+            <span>Koordinata * <small class="muted">— kartanı basıń yamasa belgini jılıstırıń</small></span>
+            <div class="mini-map" id="miniMap"></div>
+            <div class="field-row">
+              <label class="field"><small>Keńlik (lat)</small><input id="pfLat" inputmode="decimal"></label>
+              <label class="field"><small>Uzınlıq (lng)</small><input id="pfLng" inputmode="decimal"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="pfVerify"> Koordinatanı tekseriw kerek</label>
+          </div>
+
+          <div class="field">
+            <span>Súwret</span>
+            <label class="upload" id="uploadBox">
+              <img id="pfImgPreview" alt="">
+              <div class="upload-hint">
+                <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <b>Súwret tańlań yamasa usı jerge taslań</b>
+                <small>Júklewden aldın avtomatik kishireytiledi (JPEG)</small>
+              </div>
+              <input type="file" id="pfImage" accept="image/*" hidden>
+            </label>
+            <button type="button" class="link-btn" id="pfImgRemove" hidden>Súwretti alıp taslaw</button>
+          </div>
+
+          <label class="field"><span>Derek * <small class="muted">— qaysı kitap, muzey yamasa sayttan alındı</small></span>
+            <textarea id="pfSource" rows="2" placeholder="Mısalı: Толстов С.П. «Древний Хорезм». М., 1948."></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-error" id="pfErrors" role="alert"></div>
+
+      <footer class="pf-foot">
+        <button type="button" class="btn btn-ghost" data-close>Biykarlaw</button>
+        <div class="pf-foot-right">
+          <button type="button" class="btn btn-danger-ghost" id="pfReturn" hidden>Qaytarıw</button>
+          <button type="button" class="btn btn-ok" id="pfApprove" hidden>Tastıyıqlaw hám jarıyalaw</button>
+          <button type="submit" class="btn btn-dark" id="pfSave">Saqlaw</button>
+        </div>
+      </footer>
+    </form>
+  </div>
+
+  <!-- ================= TASTÍYÍQLAW OYNASÍ ================= -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-icon" id="confirmIcon">!</div>
+      <h3 id="confirmTitle">Isenimińiz kámil me?</h3>
+      <p id="confirmText" class="muted"></p>
+      <textarea id="confirmInput" rows="3" hidden placeholder="Sebebin jazıń…"></textarea>
+      <div class="form-error" id="confirmError"></div>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="confirmNo">Biykarlaw</button>
+        <button class="btn btn-danger" id="confirmYes">Awa</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/seed-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/admin-form.js"></script>
+</body>
+</html>
